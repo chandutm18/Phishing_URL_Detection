@@ -16,7 +16,6 @@ app = Flask(
 # Load trained machine learning model
 model = joblib.load(MODEL_PATH)
 
-# Recognized platform hostnames
 TRUSTED_DOMAINS = {
     "instagram.com",
     "facebook.com",
@@ -34,7 +33,6 @@ TRUSTED_DOMAINS = {
 
 def is_trusted_domain(hostname):
     hostname = hostname.lower().rstrip(".")
-
     return any(
         hostname == domain or hostname.endswith("." + domain)
         for domain in TRUSTED_DOMAINS
@@ -48,17 +46,14 @@ def home():
 
 @app.route("/predict", methods=["POST"])
 def predict():
-
     data = request.get_json(silent=True) or {}
     url = data.get("url", "")
 
-    # Validate URL input
     if not isinstance(url, str) or not url.strip():
         return jsonify({"error": "Please enter a URL"}), 400
 
     url = url.strip()
 
-    # Validate URL scheme and hostname
     try:
         parsed = urlsplit(url)
 
@@ -77,10 +72,8 @@ def predict():
             "error": "Please enter a valid HTTP or HTTPS URL"
         }), 400
 
-    # Check recognized domain
     trusted_domain = is_trusted_domain(hostname)
 
-    # Machine learning prediction
     prediction = int(model.predict([url])[0])
     probabilities = model.predict_proba([url])[0]
     classes = list(model.classes_)
@@ -90,13 +83,8 @@ def predict():
     )
 
     risk_score = round(phishing_probability * 100)
-
     ml_result = "LEGITIMATE" if prediction == 1 else "PHISHING"
 
-# Final displayed result
-result = "LEGITIMATE" if trusted_domain else ml_result
-
-    # Threat classification
     if risk_score <= 30:
         threat_level = "LOW"
     elif risk_score <= 69:
@@ -104,32 +92,18 @@ result = "LEGITIMATE" if trusted_domain else ml_result
     else:
         threat_level = "HIGH"
 
-    # Explain possible false positives
-    if trusted_domain and result == "PHISHING":
+    if trusted_domain and ml_result == "PHISHING":
         message = (
-if trusted_domain and ml_result == "PHISHING":
-    message = (
-        "Recognized platform domain. The ML model detected "
-        "suspicious patterns, but this may be a false positive. "
-        "The safety of the individual page is not verified."
-    )
-elif trusted_domain:
-    message = (
-        "Recognized platform domain. Individual page safety "
-        "is not guaranteed."
-    )
-elif ml_result == "PHISHING":
-    message = "Potential phishing URL detected!"
-else:
-    message = "No strong phishing indicators detected."
+            "Recognized platform domain. The ML model detected "
+            "suspicious patterns, but this may be a false positive. "
+            "The safety of the individual page is not verified."
         )
     elif trusted_domain:
         message = (
-            "Recognized platform domain. The ML model did not "
-            "detect strong phishing indicators. This does not "
-            "guarantee that the page is safe."
+            "Recognized platform domain. Individual page safety "
+            "is not guaranteed."
         )
-    elif result == "PHISHING":
+    elif ml_result == "PHISHING":
         message = "Potential phishing URL detected!"
     else:
         message = "No strong phishing indicators detected."
