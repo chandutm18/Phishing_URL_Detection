@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, send_from_directory
 from pathlib import Path
+from urllib.parse import urlsplit
 import joblib
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -23,35 +24,69 @@ def home():
 
 @app.route("/predict", methods=["POST"])
 def predict():
+
     data = request.get_json(silent=True) or {}
     url = data.get("url", "")
 
+    # Validate URL input
     if not isinstance(url, str) or not url.strip():
-        return jsonify({"error": "Please enter a URL"}), 400
+        return jsonify({
+            "error": "Please enter a URL"
+        }), 400
 
     url = url.strip()
 
-    if not url.startswith(("http://", "https://")):
+    # Validate URL scheme and hostname
+    try:
+        parsed = urlsplit(url)
+
+        if (
+            parsed.scheme.lower() not in ["http", "https"]
+            or not parsed.hostname
+        ):
+            raise ValueError("Invalid URL")
+
+    except ValueError:
         return jsonify({
-            "error": "URL must start with http:// or https://"
+            "error": "Please enter a valid HTTP or HTTPS URL"
         }), 400
 
+    # Predict URL
     prediction = int(model.predict([url])[0])
+
     probabilities = model.predict_proba([url])[0]
     classes = list(model.classes_)
 
-    confidence = float(
-        probabilities[classes.index(prediction)] * 100
+    # Calculate phishing probability
+    phishing_probability = float(
+        probabilities[classes.index(0)]
     )
 
+    # Calculate risk score
+    risk_score = round(phishing_probability * 100)
+
+    # Prediction result
     result = "LEGITIMATE" if prediction == 1 else "PHISHING"
+
+    # Threat classification
+    if risk_score <= 30:
+        threat_level = "LOW"
+    elif risk_score <= 69:
+        threat_level = "MEDIUM"
+    else:
+        threat_level = "HIGH"
 
     return jsonify({
         "url": url,
         "prediction": result,
-        "confidence": round(confidence, 2)
+        "risk_score": risk_score,
+        "threat_level": threat_level,
+        "message": (
+            "Potential phishing URL detected!"
+            if risk_score > 30
+            else "No strong phishing indicators detected."
+        )
     })
 
-
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)
