@@ -110,6 +110,7 @@ def predict():
 
     return jsonify({
         "url": url,
+        "prediction": ml_result,
         "ml_prediction": ml_result,
         "risk_score": risk_score,
         "threat_level": threat_level,
