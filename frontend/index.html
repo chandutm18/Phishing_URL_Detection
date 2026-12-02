@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing URL Detection</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h2>🛡️ PhishGuard</h2>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Phishing URL Detection</h1>
+
+        <p>
+            Protect yourself from malicious websites.
+            Check your URL before you click.
+        </p>
+
+        <div class="checker">
+            <input
+                type="text"
+                id="url"
+                placeholder="Enter website URL here..."
+            >
+
+            <button onclick="checkURL()">
+                Check URL
+            </button>
+        </div>
+
+        <p id="result"></p>
+    </main>
+<section class="dashboard">
+
+    <h2>Security Analysis Dashboard</h2>
+
+    <p>Understand the risk level of a website URL.</p>
+
+    <div class="cards">
+
+        <div class="card low">
+            <h3>LOW THREAT</h3>
+            <h2>0 - 30</h2>
+            <p>Low risk level</p>
+        </div>
+
+        <div class="card medium">
+            <h3>MEDIUM THREAT</h3>
+            <h2>31 - 69</h2>
+            <p>Suspicious URL</p>
+        </div>
+
+        <div class="card high">
+            <h3>HIGH THREAT</h3>
+            <h2>70 - 100</h2>
+            <p>High risk level</p>
+        </div>
+
+    </div>
+
+    <div class="analysis">
+
+        <h2>Detection Results</h2>
+
+        <p>Your URL analysis will appear here.</p>
+
+        <p>Machine learning model not connected yet.</p>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>PhishGuard | College Project 2026</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
